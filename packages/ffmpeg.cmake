@@ -213,7 +213,6 @@ ExternalProject_Add(ffmpeg
         # 进阶：补帧、重降噪、空间音频、响度与画面统计、检测
         --enable-filter=minterpolate,nlmeans,bm3d,dctdnoiz
         --enable-filter=surround
-        --enable-filter=bwdif_cuda
         --enable-filter=ebur128,astats,replaygain,signalstats
         --enable-filter=blackdetect,vfrdet
 

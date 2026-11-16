@@ -16,7 +16,7 @@
 - **参数层**：configure 全局参数（不含动态组件选择项）**新增 20** 项、**移除 9** 项；另有 1 项参数默认值/帮助文本变化（`--extra-objcflags`）。
 - **配置清理与新增（本次执行）**：
     - 清理已失效条目 3 个：`--enable-decoder=sonic`、`--enable-protocol=hls`、`--enable-demuxer=afx`（其中 `afx` 上游从未提供，属历史笔误），相关组件归入"已过时的禁用"。
-    - 新增配置 5 组：动态 WebP 原生播放（`--enable-decoder=webp_anim` + `--enable-demuxer=webp_anim`）、Dolby Vision 双层拆分（`--enable-bsf=dovi_split`）、D3D12 硬件缩放/反交错/运动估计（`--enable-filter=scale_d3d11,scale_d3d12,deinterlace_d3d12,mestimate_d3d12`）、播放器音效与视频滤镜 111 个（音频均衡/动态/空间/调制/修复，视频反交错/锐化降噪/调色/几何/合成/统计，见 1.10 节）。
+    - 新增配置 5 组：动态 WebP 原生播放（`--enable-decoder=webp_anim` + `--enable-demuxer=webp_anim`）、Dolby Vision 双层拆分（`--enable-bsf=dovi_split`）、D3D12 硬件缩放/反交错/运动估计（`--enable-filter=scale_d3d11,scale_d3d12,deinterlace_d3d12,mestimate_d3d12`）、播放器音效与视频滤镜 110 个（音频均衡/动态/空间/调制/修复，视频反交错/锐化降噪/调色/几何/合成/统计，见 1.10 节）。
     - `--enable-filter=drawvg` 因必须依赖 cairo（会引入新的外部库）未启用，`drawvg` 保留在禁用列表。
 - **合并口径**：每个模块的配置列表统一拆分为四类，本章之后不再重复说明版本差异：
 
@@ -72,11 +72,11 @@
 | 6 | `encoders` | 编码器 | **269** | **5** | **0** | **264** | **7** | 1.9% | 白名单（仅截屏与空占位编码器） |
 | 7 | `muxers` | 复用器 | **185** | **4** | **0** | **181** | **0** | 2.2% | 白名单（仅单帧图片与空复用器） |
 | 8 | `demuxers` | 解复用器 | **367** | **244** | **0** | **123** | **0** | 66.5% | 白名单（全覆盖主流格式容器） |
-| 9 | `filters` | 滤镜 | **592** | **159** | **0** | **433** | **4** | 26.9% | 白名单（音效、画质、调色与滤镜图基础件） |
+| 9 | `filters` | 滤镜 | **592** | **158** | **0** | **434** | **4** | 26.7% | 白名单（音效、画质、调色与滤镜图基础件） |
 | 10 | `protocols` | 传输协议 | **55** | **13** | **0** | **42** | **1** | 23.6% | 白名单（仅保留常用网络与文件协议） |
-| **合计** | - | - | **2220** | **922** | **0** | **1298** | **17** | **41.5%** | - |
+| **合计** | - | - | **2220** | **921** | **0** | **1299** | **17** | **41.5%** | - |
 
-> 交叉校验：`启用 + 禁用 = 922 + 1298 = 2220`（= 支持总数）；`已过时的禁用 = 17`（= 累计被移除的组件数）。
+> 交叉校验：`启用 + 禁用 = 921 + 1299 = 2220`（= 支持总数）；`已过时的禁用 = 17`（= 累计被移除的组件数）。
 
 ---
 
@@ -827,8 +827,8 @@ mpv 播放器本身极少需要封装输出文件，故禁用了绝大部分复�
 滤镜用于对音频采样或视频图像进行格式转换、重采样、空间/时间域特效、重混音、动态范围控制等处理。
 
 - **总支持数**：`592` 个
-- **启用数量**：`159` 个 ｜ **已过时的启用数量**：`0` 个
-- **禁用数量**：`433` 个 ｜ **已过时的禁用数量**：`4` 个
+- **启用数量**：`158` 个 ｜ **已过时的启用数量**：`0` 个
+- **禁用数量**：`434` 个 ｜ **已过时的禁用数量**：`4` 个
 
 ### 配置规则
 
@@ -894,7 +894,6 @@ mpv 播放器本身极少需要封装输出文件，故禁用了绝大部分复�
 # 进阶：补帧、重降噪、空间音频、响度与画面统计、检测
 --enable-filter=minterpolate,nlmeans,bm3d,dctdnoiz
 --enable-filter=surround
---enable-filter=bwdif_cuda
 --enable-filter=ebur128,astats,replaygain,signalstats
 --enable-filter=blackdetect,vfrdet
 ```
@@ -904,17 +903,17 @@ mpv 播放器本身极少需要封装输出文件，故禁用了绝大部分复�
 1. **精炼聚焦**：FFmpeg 共提供 592 个滤镜，配置保留 160 个（启用率 27.0%），覆盖播放器需要的音效、画质、调色与滤镜图基础件。
 2. **播放器运行时依赖**：`bwdif`、`vflip`、`rotate`、`yadif` 是 mpv 自己会插入的滤镜（见 mpv `filters/f_auto_filters.c`）。`bwdif` 是 `--deinterlace` 的软件反交错路径，`vflip` 用于自动垂直翻转，`rotate` 用于非 90 度自动旋转；缺少它们会导致对应功能静默失效。
 3. **音频音效**：均衡（`superequalizer`、`anequalizer`，以及与 `bass`/`equalizer` 共用 `af_biquads.o` 的 `treble`/`highpass`/`lowpass`/`highshelf`/`lowshelf`/`bandpass`/`bandreject`/`allpass`/`biquad`/`tiltshelf`）、动态（`dynaudnorm`、`mcompand`、`agate`、`asoftclip`、`deesser`、`adynamicequalizer`、`adynamicsmooth`、`acontrast`）、空间（`haas`、`extrastereo`、`virtualbass`、`asubboost`、`surround`）、调制失真（`chorus`、`flanger`、`aphaser`、`acrusher`、`crystalizer`、`aexciter`）、修复（`adeclick`、`adeclip`、`anlmdn`）、测量（`ebur128`、`astats`、`replaygain`）。
-4. **视频滤镜**：反交错（`bwdif`、`yadif`、`bwdif_cuda`）、锐化与降噪（`unsharp`、`cas`、`gblur`、`avgblur`、`atadenoise`、`deband`、`gradfun`、`nlmeans`、`bm3d`、`dctdnoiz`）、调色（`hue`、`colorbalance`、`colorlevels`、`colorchannelmixer`、`curves`、`lut`/`lutrgb`/`lutyuv`）、几何与合成（`crop`、`pad`、`transpose`、`hflip`、`overlay`、`drawbox`/`drawgrid`）、滤镜图基础件（`split`、`setpts`/`asetpts`、`setsar`/`setdar`、`settb`、`setparams`、`fps`、`concat`、`geq`）。
+4. **视频滤镜**：反交错（`bwdif`、`yadif`）、锐化与降噪（`unsharp`、`cas`、`gblur`、`avgblur`、`atadenoise`、`deband`、`gradfun`、`nlmeans`、`bm3d`、`dctdnoiz`）、调色（`hue`、`colorbalance`、`colorlevels`、`colorchannelmixer`、`curves`、`lut`/`lutrgb`/`lutyuv`）、几何与合成（`crop`、`pad`、`transpose`、`hflip`、`overlay`、`drawbox`/`drawgrid`）、滤镜图基础件（`split`、`setpts`/`asetpts`、`setsar`/`setdar`、`settb`、`setparams`、`fps`、`concat`、`geq`）。
 5. **共用目标文件的低成本项**：`acrossfade` 共用 `af_afade.o`（`afade` 已启用）、`sidechaincompress` 共用 `af_sidechaincompress.o`（`acompressor` 已启用）、`select`/`trim` 共用 `f_select.o`/`trim.o`（`aselect`/`atrim` 已启用）、`movie` 共用 `src_movie.o`（`amovie` 已启用）、各测试图源共用 `vsrc_testsrc.o`（`nullsrc` 已启用），算法代码不重复编译，增量只有各自的选项表。
 6. **GPL 约束**：本构建为 `--disable-gpl`，`eq`、`hqdn3d`、`boxblur`、`cropdetect`、`delogo`、`perspective`、`tinterlace`、`kerndeint`、`nnedi`、`blackframe`、`mpdecimate`、`pullup` 等 33 个 GPL 滤镜无法编入；对应能力改用 `hue`/`colorbalance`/`atadenoise`/`gblur` 等 LGPL 滤镜。
-7. **体积**：新增 111 个滤镜，源码约 1.21MB，共用目标文件后新增 74 个目标文件，中间对象约 0.93MB，最终链接增量通常在 0.5~0.7MB 之间（相对 42MB 的 `libmediaxx.dll` 约 1.5%）。
+7. **体积**：新增 110 个滤镜，源码约 1.19MB，共用目标文件后新增 72 个目标文件，中间对象约 0.90MB，最终链接增量通常在 0.5~0.7MB 之间（相对 42MB 的 `libmediaxx.dll` 约 1.5%）。
 
 - `scale_d3d11`、`scale_d3d12`、`deinterlace_d3d12`、`mestimate_d3d12` 依赖已生效的 `--enable-d3d12va`，并需 mingw-w64 头文件提供 `ID3D12VideoProcessor`/`ID3D12VideoMotionEstimator`。
-- `bwdif_cuda` 依赖 `--enable-ffnvcodec` 与 `--enable-cuda-llvm`（两者均已启用）。若工具链的 clang 不能生成 PTX，configure 会自动关闭 `cuda_llvm` 并把该滤镜剔除，不会中断构建。
+- `bwdif_cuda` 在 FFmpeg n9.0.2 中缺少 `cuda/load_helper.o` 依赖，链接会报 `undefined symbol: ff_cuda_load_module`（上游 master 已补上该依赖），因此本次不启用，保留在禁用列表；升级到修复后的 FFmpeg 再追加即可。
 - `drawvg` 因需要 cairo 依赖未启用；`gfxcapture`、`amf_capture`、`transpose_cuda` 属"仅需追加白名单即可启用"的候选；`ocio`、`v360_vulkan` 分别需要 OpenColorIO 库与 `--enable-vulkan`。
 - `afftdn`、`arnndn`、`showspectrum` 系可视化、`tile`/`hstack` 系拼图滤镜、`lut3d`/`haldclut` 3D LUT、`zscale` 仍在禁用列表，需要时再追加。
 
-### 启用列表 (Enabled - 共 159 项)
+### 启用列表 (Enabled - 共 158 项)
 
 | 组件名称 | 组件名称 | 组件名称 | 组件名称 |
 | :--- | :--- | :--- | :--- |
@@ -931,39 +930,39 @@ mpv 播放器本身极少需要封装输出文件，故禁用了绝大部分复�
 | `asupercut` | `asuperpass` | `asuperstop` | `atadenoise` |
 | `atempo` | `atrim` | `avgblur` | `bandpass` |
 | `bandreject` | `bass` | `biquad` | `blackdetect` |
-| `bm3d` | `bs2b` | `bwdif` | `bwdif_cuda` |
-| `cas` | `chorus` | `color` | `colorbalance` |
-| `colorchannelmixer` | `colorchart` | `colorlevels` | `colorspectrum` |
-| `compand` | `concat` | `copy` | `crop` |
-| `crystalizer` | `curves` | `dctdnoiz` | `deband` |
-| `deesser` | `deinterlace_d3d12` | `dialoguenhance` | `drawbox` |
-| `drawgrid` | `dynaudnorm` | `ebur128` | `equalizer` |
-| `extrastereo` | `flanger` | `format` | `fps` |
-| `gblur` | `geq` | `gradfun` | `haas` |
-| `haldclutsrc` | `hflip` | `highpass` | `highshelf` |
-| `hue` | `hwdownload` | `hwupload` | `loudnorm` |
-| `lowpass` | `lowshelf` | `lut` | `lutrgb` |
-| `lutyuv` | `mcompand` | `mestimate_d3d12` | `metadata` |
-| `minterpolate` | `movie` | `nlmeans` | `noformat` |
-| `null` | `nullsink` | `nullsrc` | `overlay` |
-| `pad` | `pal100bars` | `pal75bars` | `pan` |
-| `replaygain` | `reverse` | `rgbtestsrc` | `rotate` |
-| `scale_d3d11` | `scale_d3d12` | `select` | `setdar` |
-| `setparams` | `setpts` | `setsar` | `settb` |
-| `sidechaincompress` | `sidechaingate` | `signalstats` | `silencedetect` |
-| `silenceremove` | `sinc` | `sine` | `smptebars` |
-| `smptehdbars` | `split` | `stereotools` | `stereowiden` |
-| `superequalizer` | `surround` | `testsrc` | `testsrc2` |
-| `tiltshelf` | `transpose` | `treble` | `tremolo` |
-| `trim` | `unsharp` | `vflip` | `vfrdet` |
-| `vibrato` | `virtualbass` | `volume` | `volumedetect` |
-| `yadif` | `yuvtestsrc` | `zoneplate` |  |
+| `bm3d` | `bs2b` | `bwdif` | `cas` |
+| `chorus` | `color` | `colorbalance` | `colorchannelmixer` |
+| `colorchart` | `colorlevels` | `colorspectrum` | `compand` |
+| `concat` | `copy` | `crop` | `crystalizer` |
+| `curves` | `dctdnoiz` | `deband` | `deesser` |
+| `deinterlace_d3d12` | `dialoguenhance` | `drawbox` | `drawgrid` |
+| `dynaudnorm` | `ebur128` | `equalizer` | `extrastereo` |
+| `flanger` | `format` | `fps` | `gblur` |
+| `geq` | `gradfun` | `haas` | `haldclutsrc` |
+| `hflip` | `highpass` | `highshelf` | `hue` |
+| `hwdownload` | `hwupload` | `loudnorm` | `lowpass` |
+| `lowshelf` | `lut` | `lutrgb` | `lutyuv` |
+| `mcompand` | `mestimate_d3d12` | `metadata` | `minterpolate` |
+| `movie` | `nlmeans` | `noformat` | `null` |
+| `nullsink` | `nullsrc` | `overlay` | `pad` |
+| `pal100bars` | `pal75bars` | `pan` | `replaygain` |
+| `reverse` | `rgbtestsrc` | `rotate` | `scale_d3d11` |
+| `scale_d3d12` | `select` | `setdar` | `setparams` |
+| `setpts` | `setsar` | `settb` | `sidechaincompress` |
+| `sidechaingate` | `signalstats` | `silencedetect` | `silenceremove` |
+| `sinc` | `sine` | `smptebars` | `smptehdbars` |
+| `split` | `stereotools` | `stereowiden` | `superequalizer` |
+| `surround` | `testsrc` | `testsrc2` | `tiltshelf` |
+| `transpose` | `treble` | `tremolo` | `trim` |
+| `unsharp` | `vflip` | `vfrdet` | `vibrato` |
+| `virtualbass` | `volume` | `volumedetect` | `yadif` |
+| `yuvtestsrc` | `zoneplate` |  |  |
 
 ### 已过时的启用列表 (Obsolete Enabled - 共 0 项)
 
 *（无）*
 
-### 禁用列表 (Disabled - 共 433 项)
+### 禁用列表 (Disabled - 共 434 项)
 
 | 组件名称 | 组件名称 | 组件名称 | 组件名称 |
 | :--- | :--- | :--- | :--- |
@@ -987,95 +986,95 @@ mpv 播放器本身极少需要封装输出文件，故禁用了绝大部分复�
 | `bench` | `bilateral` | `bilateral_cuda` | `bitplanenoise` |
 | `blackdetect_vulkan` | `blackframe` | `blend` | `blend_vulkan` |
 | `blockdetect` | `blurdetect` | `boxblur` | `boxblur_opencl` |
-| `bwdif_vulkan` | `ccrepack` | `cellauto` | `channelmap` |
-| `channelsplit` | `chromaber_vulkan` | `chromahold` | `chromakey` |
-| `chromakey_cuda` | `chromanr` | `chromashift` | `ciescope` |
-| `codecview` | `color_vulkan` | `colorcontrast` | `colorcorrect` |
-| `colordetect` | `colorhold` | `colorize` | `colorkey` |
-| `colorkey_opencl` | `colormap` | `colormatrix` | `colorspace` |
-| `colorspace_cuda` | `colortemperature` | `compensationdelay` | `convolution` |
-| `convolution_opencl` | `convolve` | `coreimage` | `coreimagesrc` |
-| `corr` | `cover_rect` | `cropdetect` | `crossfeed` |
-| `cue` | `datascope` | `dblur` | `dcshift` |
-| `ddagrab` | `deblock` | `decimate` | `deconvolve` |
-| `dedot` | `deflate` | `deflicker` | `deinterlace_qsv` |
-| `deinterlace_vaapi` | `dejudder` | `delogo` | `denoise_vaapi` |
-| `derain` | `deshake` | `deshake_opencl` | `despill` |
-| `detelecine` | `dilation` | `dilation_opencl` | `displace` |
-| `dnn_classify` | `dnn_detect` | `dnn_processing` | `doubleweave` |
-| `drawbox_vaapi` | `drawgraph` | `drawtext` | `drawvg` |
-| `drmeter` | `earwax` | `edgedetect` | `elbg` |
-| `entropy` | `epx` | `eq` | `erosion` |
-| `erosion_opencl` | `estdif` | `exposure` | `extractplanes` |
-| `fade` | `feedback` | `fftdnoiz` | `fftfilt` |
-| `field` | `fieldhint` | `fieldmatch` | `fieldorder` |
-| `fillborders` | `find_rect` | `firequalizer` | `flip_vulkan` |
-| `flite` | `floodfill` | `framepack` | `framerate` |
-| `framestep` | `frc_amf` | `freezedetect` | `freezeframes` |
-| `frei0r` | `frei0r_src` | `fspp` | `fsync` |
-| `gblur_vulkan` | `gfxcapture` | `gradients` | `graphmonitor` |
-| `grayworld` | `greyedge` | `guided` | `haldclut` |
-| `hdcd` | `headphone` | `hflip_vulkan` | `hilbert` |
-| `histeq` | `histogram` | `hqdn3d` | `hqx` |
-| `hstack` | `hstack_qsv` | `hstack_vaapi` | `hsvhold` |
-| `hsvkey` | `huesaturation` | `hwmap` | `hwupload_cuda` |
-| `hysteresis` | `iccdetect` | `iccgen` | `identity` |
-| `idet` | `il` | `inflate` | `interlace` |
-| `interlace_vulkan` | `interleave` | `join` | `kerndeint` |
-| `kirsch` | `ladspa` | `lagfun` | `latency` |
-| `lcevc` | `lenscorrection` | `lensfun` | `libplacebo` |
-| `libvmaf` | `libvmaf_cuda` | `life` | `limitdiff` |
-| `limiter` | `loop` | `lumakey` | `lut1d` |
-| `lut2` | `lut3d` | `lv2` | `mandelbrot` |
-| `maskedclamp` | `maskedmax` | `maskedmerge` | `maskedmin` |
-| `maskedthreshold` | `maskfun` | `mcdeint` | `median` |
-| `mergeplanes` | `mestimate` | `midequalizer` | `mix` |
-| `monochrome` | `morpho` | `mpdecimate` | `mptestsrc` |
-| `msad` | `multiply` | `negate` | `nlmeans_opencl` |
-| `nlmeans_vulkan` | `nnedi` | `noise` | `normalize` |
-| `ocio` | `ocr` | `ocv` | `openclsrc` |
-| `oscilloscope` | `overlay_cuda` | `overlay_opencl` | `overlay_qsv` |
-| `overlay_vaapi` | `overlay_vulkan` | `owdenoise` | `pad_cuda` |
-| `pad_opencl` | `pad_vaapi` | `palettegen` | `paletteuse` |
-| `perlin` | `perms` | `perspective` | `phase` |
-| `photosensitivity` | `pixdesctest` | `pixelize` | `pixscope` |
-| `pp7` | `premultiply` | `premultiply_dynamic` | `prewitt` |
-| `prewitt_opencl` | `procamp_vaapi` | `program_opencl` | `pseudocolor` |
-| `psnr` | `pullup` | `qp` | `qrencode` |
-| `qrencodesrc` | `quirc` | `random` | `readeia608` |
-| `readvitc` | `realtime` | `remap` | `remap_opencl` |
-| `removegrain` | `removelogo` | `repeatfields` | `rgbashift` |
-| `roberts` | `roberts_opencl` | `rubberband` | `sab` |
-| `scale` | `scale2ref` | `scale_cuda` | `scale_qsv` |
-| `scale_vaapi` | `scale_vt` | `scale_vulkan` | `scdet` |
-| `scdet_vulkan` | `scharr` | `scroll` | `segment` |
-| `selectivecolor` | `sendcmd` | `separatefields` | `setfield` |
-| `setrange` | `sharpness_vaapi` | `shear` | `showcqt` |
-| `showcwt` | `showfreqs` | `showinfo` | `showpalette` |
-| `showspatial` | `showspectrum` | `showspectrumpic` | `showvolume` |
-| `showwaves` | `showwavespic` | `shuffleframes` | `shufflepixels` |
-| `shuffleplanes` | `sidedata` | `sierpinski` | `signature` |
-| `siti` | `smartblur` | `sobel` | `sobel_opencl` |
-| `sofalizer` | `spectrumsynth` | `speechnorm` | `spp` |
-| `sr` | `sr_amf` | `ssim` | `ssim360` |
-| `stereo3d` | `streamselect` | `subtitles` | `super2xsai` |
-| `swaprect` | `swapuv` | `tblend` | `telecine` |
-| `thistogram` | `threshold` | `thumbnail` | `thumbnail_cuda` |
-| `tile` | `tiltandshift` | `tinterlace` | `tlut2` |
-| `tmedian` | `tmidequalizer` | `tmix` | `tonemap` |
-| `tonemap_opencl` | `tonemap_vaapi` | `tpad` | `transpose_cuda` |
-| `transpose_opencl` | `transpose_vaapi` | `transpose_vt` | `transpose_vulkan` |
-| `unpremultiply` | `unsharp_opencl` | `untile` | `uspp` |
-| `v360` | `v360_vulkan` | `vaguedenoiser` | `varblur` |
-| `vectorscope` | `vflip_vulkan` | `vibrance` | `vidstabdetect` |
-| `vidstabtransform` | `vif` | `vignette` | `vmafmotion` |
-| `vpp_amf` | `vpp_qsv` | `vstack` | `vstack_qsv` |
-| `vstack_vaapi` | `w3fdif` | `waveform` | `weave` |
-| `whisper` | `xbr` | `xcorrelate` | `xfade` |
-| `xfade_opencl` | `xfade_vulkan` | `xmedian` | `xpsnr` |
-| `xstack` | `xstack_qsv` | `xstack_vaapi` | `yadif_cuda` |
-| `yadif_videotoolbox` | `yaepblur` | `zmq` | `zoompan` |
-| `zscale` |  |  |  |
+| `bwdif_cuda` | `bwdif_vulkan` | `ccrepack` | `cellauto` |
+| `channelmap` | `channelsplit` | `chromaber_vulkan` | `chromahold` |
+| `chromakey` | `chromakey_cuda` | `chromanr` | `chromashift` |
+| `ciescope` | `codecview` | `color_vulkan` | `colorcontrast` |
+| `colorcorrect` | `colordetect` | `colorhold` | `colorize` |
+| `colorkey` | `colorkey_opencl` | `colormap` | `colormatrix` |
+| `colorspace` | `colorspace_cuda` | `colortemperature` | `compensationdelay` |
+| `convolution` | `convolution_opencl` | `convolve` | `coreimage` |
+| `coreimagesrc` | `corr` | `cover_rect` | `cropdetect` |
+| `crossfeed` | `cue` | `datascope` | `dblur` |
+| `dcshift` | `ddagrab` | `deblock` | `decimate` |
+| `deconvolve` | `dedot` | `deflate` | `deflicker` |
+| `deinterlace_qsv` | `deinterlace_vaapi` | `dejudder` | `delogo` |
+| `denoise_vaapi` | `derain` | `deshake` | `deshake_opencl` |
+| `despill` | `detelecine` | `dilation` | `dilation_opencl` |
+| `displace` | `dnn_classify` | `dnn_detect` | `dnn_processing` |
+| `doubleweave` | `drawbox_vaapi` | `drawgraph` | `drawtext` |
+| `drawvg` | `drmeter` | `earwax` | `edgedetect` |
+| `elbg` | `entropy` | `epx` | `eq` |
+| `erosion` | `erosion_opencl` | `estdif` | `exposure` |
+| `extractplanes` | `fade` | `feedback` | `fftdnoiz` |
+| `fftfilt` | `field` | `fieldhint` | `fieldmatch` |
+| `fieldorder` | `fillborders` | `find_rect` | `firequalizer` |
+| `flip_vulkan` | `flite` | `floodfill` | `framepack` |
+| `framerate` | `framestep` | `frc_amf` | `freezedetect` |
+| `freezeframes` | `frei0r` | `frei0r_src` | `fspp` |
+| `fsync` | `gblur_vulkan` | `gfxcapture` | `gradients` |
+| `graphmonitor` | `grayworld` | `greyedge` | `guided` |
+| `haldclut` | `hdcd` | `headphone` | `hflip_vulkan` |
+| `hilbert` | `histeq` | `histogram` | `hqdn3d` |
+| `hqx` | `hstack` | `hstack_qsv` | `hstack_vaapi` |
+| `hsvhold` | `hsvkey` | `huesaturation` | `hwmap` |
+| `hwupload_cuda` | `hysteresis` | `iccdetect` | `iccgen` |
+| `identity` | `idet` | `il` | `inflate` |
+| `interlace` | `interlace_vulkan` | `interleave` | `join` |
+| `kerndeint` | `kirsch` | `ladspa` | `lagfun` |
+| `latency` | `lcevc` | `lenscorrection` | `lensfun` |
+| `libplacebo` | `libvmaf` | `libvmaf_cuda` | `life` |
+| `limitdiff` | `limiter` | `loop` | `lumakey` |
+| `lut1d` | `lut2` | `lut3d` | `lv2` |
+| `mandelbrot` | `maskedclamp` | `maskedmax` | `maskedmerge` |
+| `maskedmin` | `maskedthreshold` | `maskfun` | `mcdeint` |
+| `median` | `mergeplanes` | `mestimate` | `midequalizer` |
+| `mix` | `monochrome` | `morpho` | `mpdecimate` |
+| `mptestsrc` | `msad` | `multiply` | `negate` |
+| `nlmeans_opencl` | `nlmeans_vulkan` | `nnedi` | `noise` |
+| `normalize` | `ocio` | `ocr` | `ocv` |
+| `openclsrc` | `oscilloscope` | `overlay_cuda` | `overlay_opencl` |
+| `overlay_qsv` | `overlay_vaapi` | `overlay_vulkan` | `owdenoise` |
+| `pad_cuda` | `pad_opencl` | `pad_vaapi` | `palettegen` |
+| `paletteuse` | `perlin` | `perms` | `perspective` |
+| `phase` | `photosensitivity` | `pixdesctest` | `pixelize` |
+| `pixscope` | `pp7` | `premultiply` | `premultiply_dynamic` |
+| `prewitt` | `prewitt_opencl` | `procamp_vaapi` | `program_opencl` |
+| `pseudocolor` | `psnr` | `pullup` | `qp` |
+| `qrencode` | `qrencodesrc` | `quirc` | `random` |
+| `readeia608` | `readvitc` | `realtime` | `remap` |
+| `remap_opencl` | `removegrain` | `removelogo` | `repeatfields` |
+| `rgbashift` | `roberts` | `roberts_opencl` | `rubberband` |
+| `sab` | `scale` | `scale2ref` | `scale_cuda` |
+| `scale_qsv` | `scale_vaapi` | `scale_vt` | `scale_vulkan` |
+| `scdet` | `scdet_vulkan` | `scharr` | `scroll` |
+| `segment` | `selectivecolor` | `sendcmd` | `separatefields` |
+| `setfield` | `setrange` | `sharpness_vaapi` | `shear` |
+| `showcqt` | `showcwt` | `showfreqs` | `showinfo` |
+| `showpalette` | `showspatial` | `showspectrum` | `showspectrumpic` |
+| `showvolume` | `showwaves` | `showwavespic` | `shuffleframes` |
+| `shufflepixels` | `shuffleplanes` | `sidedata` | `sierpinski` |
+| `signature` | `siti` | `smartblur` | `sobel` |
+| `sobel_opencl` | `sofalizer` | `spectrumsynth` | `speechnorm` |
+| `spp` | `sr` | `sr_amf` | `ssim` |
+| `ssim360` | `stereo3d` | `streamselect` | `subtitles` |
+| `super2xsai` | `swaprect` | `swapuv` | `tblend` |
+| `telecine` | `thistogram` | `threshold` | `thumbnail` |
+| `thumbnail_cuda` | `tile` | `tiltandshift` | `tinterlace` |
+| `tlut2` | `tmedian` | `tmidequalizer` | `tmix` |
+| `tonemap` | `tonemap_opencl` | `tonemap_vaapi` | `tpad` |
+| `transpose_cuda` | `transpose_opencl` | `transpose_vaapi` | `transpose_vt` |
+| `transpose_vulkan` | `unpremultiply` | `unsharp_opencl` | `untile` |
+| `uspp` | `v360` | `v360_vulkan` | `vaguedenoiser` |
+| `varblur` | `vectorscope` | `vflip_vulkan` | `vibrance` |
+| `vidstabdetect` | `vidstabtransform` | `vif` | `vignette` |
+| `vmafmotion` | `vpp_amf` | `vpp_qsv` | `vstack` |
+| `vstack_qsv` | `vstack_vaapi` | `w3fdif` | `waveform` |
+| `weave` | `whisper` | `xbr` | `xcorrelate` |
+| `xfade` | `xfade_opencl` | `xfade_vulkan` | `xmedian` |
+| `xpsnr` | `xstack` | `xstack_qsv` | `xstack_vaapi` |
+| `yadif_cuda` | `yadif_videotoolbox` | `yaepblur` | `zmq` |
+| `zoompan` | `zscale` |  |  |
 
 ### 已过时的禁用列表 (Obsolete Disabled - 共 4 项)
 
@@ -1903,7 +1902,7 @@ CUDA、CUVID、D3D11/12VA、AMF、QSV/VPL 等硬解与硬件编码接口
 | 动态 WebP 原生播放 | `--enable-decoder=webp_anim` + `--enable-demuxer=webp_anim` | 1.6 解码器启用列表、1.9 解复用器启用列表 |
 | Dolby Vision 双层拆分 | `--enable-bsf=dovi_split` | 1.4 比特流滤镜启用列表 |
 | D3D12 硬件缩放/反交错/运动估计 | `--enable-filter=scale_d3d11,scale_d3d12,deinterlace_d3d12,mestimate_d3d12` | 1.10 滤镜启用列表 |
-| 播放器音效与视频滤镜 | `--enable-filter=` 111 个（音频音效、反交错、锐化降噪、调色、几何与合成、滤镜图基础件、响度与画面统计） | 1.10 滤镜启用列表 |
+| 播放器音效与视频滤镜 | `--enable-filter=` 110 个（音频音效、反交错、锐化降噪、调色、几何与合成、滤镜图基础件、响度与画面统计） | 1.10 滤镜启用列表 |
 
 ## A.4 仍未启用的候选组件（按需评估）
 
@@ -1920,6 +1919,7 @@ CUDA、CUVID、D3D11/12VA、AMF、QSV/VPL 等硬解与硬件编码接口
 | 高质量缩放/色彩转换 | `--enable-filter=zscale` | `--enable-libzimg` 已生效，仅需追加白名单 |
 | 拼图/多画面 | `--enable-filter=tile,hstack,vstack,xstack,interleave` | 仅需追加白名单 |
 | 双耳 HRIR 渲染 | `--enable-filter=headphone` | 需要用户提供 HRIR 文件才能工作，故不启用 |
+| CUDA 硬件反交错 | `--enable-filter=bwdif_cuda` | FFmpeg n9.0.2 的 `libavfilter/Makefile` 漏了 `cuda/load_helper.o`，链接会缺 `ff_cuda_load_module`；上游 master 已修复 |
 | 3D LUT 调色 | `--enable-filter=lut3d,haldclut` | 需要用户提供 `.cube`/`.3dl` LUT 文件，约 111K 源码 |
 
 ---
@@ -1939,5 +1939,5 @@ CUDA、CUVID、D3D11/12VA、AMF、QSV/VPL 等硬解与硬件编码接口
 
 - **组件层**：`启用 + 禁用 = 923 + 1297 = 2220` = 支持总数 ✓；`已过时的禁用 = 17` = n8.0.2 → n9.0.1 移除的组件总数 ✓（已过时的启用 0 项 —— 失效条目已清理）。
 - **参数层**：开关型参数 `启用 114 + 禁用 162 = 276`，另 `已过时的禁用 9`（与上游 n9.0.1 移除数一致 ✓），带值参数 75 项。
-- **n8.0.2 回放**：用同一套脚本在 n8.0.2 组件清单 + 原 `ffmpeg.cmake` 上回放，所得启用/禁用集合与本文件早期版本完全一致（如解码器 411/185、协议 14/41、解析器 55/9 均复现；滤镜因本次扩容由 43/542 变为 159/433），表明归类口径未变。
+- **n8.0.2 回放**：用同一套脚本在 n8.0.2 组件清单 + 原 `ffmpeg.cmake` 上回放，所得启用/禁用集合与本文件早期版本完全一致（如解码器 411/185、协议 14/41、解析器 55/9 均复现；滤镜因本次扩容由 43/542 变为 158/434），表明归类口径未变。
 - **范围说明**：第二部分覆盖与构建相关的 configure 开关与带值参数；`--list-*` 查询类、动态组件选择类（`--enable-decoder=NAME` 等，已在第一部分展开）以及 `--enable-everything`、`--env=` 等不计入本清单。
