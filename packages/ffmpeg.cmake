@@ -187,6 +187,36 @@ ExternalProject_Add(ffmpeg
         --enable-filter=vibrato,tremolo
         --enable-filter=scale_d3d11,scale_d3d12,deinterlace_d3d12,mestimate_d3d12
 
+        # 播放器运行时依赖：mpv 会自己插入这几个滤镜
+        # bwdif 是 --deinterlace 的软件反交错；vflip 用于自动垂直翻转；rotate 用于非 90 度自动旋转
+        --enable-filter=bwdif,vflip,rotate,yadif
+
+        # 与已启用滤镜共用同一个目标文件，只多出各自的选项表
+        --enable-filter=treble,highpass,lowpass,highshelf,lowshelf,bandpass,bandreject,allpass,biquad,tiltshelf
+        --enable-filter=acrossfade,sidechaincompress,ametadata,select,trim,movie
+        --enable-filter=testsrc,testsrc2,smptebars,smptehdbars,pal100bars,pal75bars,rgbtestsrc,allrgb,allyuv,color,colorspectrum,haldclutsrc,colorchart,yuvtestsrc,zoneplate
+
+        # 音频音效：均衡、动态、空间、调制失真、修复
+        --enable-filter=superequalizer,anequalizer,asplit
+        --enable-filter=agate,sidechaingate,mcompand,asoftclip,dynaudnorm,deesser,adynamicequalizer,adynamicsmooth,acontrast
+        --enable-filter=chorus,flanger,aphaser,acrusher,crystalizer,aexciter
+        --enable-filter=haas,extrastereo,virtualbass,asubboost,asubcut,asupercut,asuperpass,asuperstop
+        --enable-filter=adelay,apad,adeclick,adeclip,anlmdn,aeval
+
+        # 视频滤镜：反交错、锐化、降噪、调色、几何、合成、滤镜图基础件
+        --enable-filter=unsharp,cas,gblur,avgblur,atadenoise,deband,gradfun
+        --enable-filter=hue,colorbalance,colorlevels,colorchannelmixer,curves,lut,lutrgb,lutyuv
+        --enable-filter=crop,pad,transpose,hflip
+        --enable-filter=overlay,drawbox,drawgrid
+        --enable-filter=split,setpts,asetpts,setsar,setdar,settb,setparams,fps,concat,geq
+
+        # 进阶：补帧、重降噪、空间音频、响度与画面统计、检测
+        --enable-filter=minterpolate,nlmeans,bm3d,dctdnoiz
+        --enable-filter=surround
+        --enable-filter=bwdif_cuda
+        --enable-filter=ebur128,astats,replaygain,signalstats
+        --enable-filter=blackdetect,vfrdet
+
         # protocols
         --disable-protocols
         # --enable-protocol=android_content
